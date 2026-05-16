@@ -1,0 +1,33 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: APIGateway
+  cloud:
+    gateway:
+#      discovery:
+#        locator:
+#          enabled: true
+#          lower-case-service-id: true
+      routes:
+        - id: plan-service
+          uri: lb://PLANSERVICE
+          predicates:
+            - Path=/api/v1/plans/**
+
+        - id: friend-service
+          uri: lb://FRIENDSERVICE
+          predicates:
+            - Path=/api/v1/friend-contact/**
+
+        - id: customer-service
+          uri: lb://CUSTOMERSERVICE
+          predicates:
+            - Path=/api/v1/customer/**
+eureka:
+  client:
+    service-url:
+      default-zone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
